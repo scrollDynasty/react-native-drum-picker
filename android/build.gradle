@@ -28,7 +28,11 @@ buildscript {
 
 
 apply plugin: "com.android.library"
-apply plugin: "kotlin-android"
+
+if (com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0].toInteger() < 9 ||
+    project.findProperty("android.builtInKotlin") == "false") {
+  apply plugin: "kotlin-android"
+}
 
 apply plugin: "com.facebook.react"
 
