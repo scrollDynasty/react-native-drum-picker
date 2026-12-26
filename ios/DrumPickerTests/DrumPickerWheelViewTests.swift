@@ -232,10 +232,37 @@ final class DrumPickerWheelViewTests: XCTestCase {
     XCTAssertEqual(view.selectedIndexForTesting(), 3)
     XCTAssertEqual(picker.selectedRow(inComponent: 0), 3)
   }
+
+  // MARK: - Regression: programmatic updates must not emit value-changing events
+
+  func testProgrammaticSelectionDoesNotEmitValueChanging() {
+    let delegate = MockWheelDelegate()
+    view.wheelDelegate = delegate
+    view.setOnValueChangingEnabled(true)
+
+    view.setSelectedIndex(3, animated: true)
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+
+    XCTAssertEqual(view.selectedIndexForTesting(), 3)
+    XCTAssertEqual(delegate.changingCount, 0)
+  }
+
+  func testProgrammaticItemsUpdateDoesNotEmitValueChanging() {
+    let delegate = MockWheelDelegate()
+    view.wheelDelegate = delegate
+    view.setOnValueChangingEnabled(true)
+
+    view.setItems(["One", "Two", "Three", "Four", "Five", "Six"])
+    view.setSelectedIndex(4, animated: false)
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+
+    XCTAssertEqual(delegate.changingCount, 0)
+  }
 }
 
 private final class MockWheelDelegate: NSObject, DrumPickerWheelViewDelegate {
   var userInitiatedCount = 0
+  var changingCount = 0
   var lastRow: Int?
 
   func drumPickerWheelView(
@@ -248,5 +275,13 @@ private final class MockWheelDelegate: NSObject, DrumPickerWheelViewDelegate {
       userInitiatedCount += 1
       lastRow = row
     }
+  }
+
+  @objc func drumPickerWheelView(
+    _ view: DrumPickerWheelView,
+    isChangingToIndex row: Int,
+    value: String
+  ) {
+    changingCount += 1
   }
 }

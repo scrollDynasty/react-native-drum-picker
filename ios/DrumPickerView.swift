@@ -232,7 +232,11 @@ public final class DrumPickerWheelView: UIView, UIPickerViewDataSource, UIPicker
     guard onValueChangingEnabled, !suppressSelectionEvents, !isProgrammaticSelection else {
       return
     }
-    guard !items.isEmpty, pickerScrollView != nil else { return }
+    guard !items.isEmpty,
+          let scrollView = pickerScrollView,
+          scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating else {
+      return
+    }
 
     let row = picker.selectedRow(inComponent: 0)
     let clamped = min(max(row, 0), items.count - 1)

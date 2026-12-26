@@ -399,6 +399,12 @@ class DrumPickerView @JvmOverloads constructor(
    */
   internal var changeEventListenerForTesting: ((Int) -> Unit)? = null
 
+  /**
+   * Observes value-changing emissions in instrumented tests, where [context] is not a
+   * ReactContext and the real event dispatcher is therefore unreachable.
+   */
+  internal var valueChangingListenerForTesting: ((Int) -> Unit)? = null
+
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
     updateMinimumDimensions()
     val width = resolveSize(minWidthPx, widthMeasureSpec)
@@ -906,6 +912,7 @@ class DrumPickerView @JvmOverloads constructor(
     if (
       !onValueChangingEnabled ||
       !isLifecycleActive() ||
+      !nativeGestureNotified ||
       suppressChangeEvent ||
       programmaticDepth > 0 ||
       items.isEmpty()
@@ -920,6 +927,7 @@ class DrumPickerView @JvmOverloads constructor(
       return
     }
     lastChangingIndex = centerIndex
+    valueChangingListenerForTesting?.invoke(centerIndex)
     val value = items[centerIndex]
 
     val reactContext = context as? ReactContext ?: return
