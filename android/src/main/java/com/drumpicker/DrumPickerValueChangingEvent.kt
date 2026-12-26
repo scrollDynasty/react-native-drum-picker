@@ -13,6 +13,8 @@ internal class DrumPickerValueChangingEvent(
 
   override fun getEventName(): String = EVENT_NAME
 
+  override fun canCoalesce(): Boolean = false
+
   override fun getEventData(): WritableMap =
     Arguments.createMap().apply {
       putInt("index", index)
